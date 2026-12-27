@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@/lib/tmdb.functions";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, BellOff, Loader2, LogOut, Plus, RefreshCw, Search, Tv, X } from "lucide-react";
+import { Bell, BellOff, Loader2, LogOut, Plus, Clapperboard, RefreshCw, Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,13 +42,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Mis Series — viendo, pendientes y finalizadas" },
+      { title: "My Series — viendo, pendientes y finalizadas" },
       {
         name: "description",
         content:
           "Busca series, guárdalas por estado y marca los capítulos vistos para saber siempre dónde te quedaste.",
       },
-      { property: "og:title", content: "Mis Series" },
+      { property: "og:title", content: "My Series" },
       {
         property: "og:description",
         content: "Tu biblioteca de series: viendo, pendientes y finalizadas.",
@@ -148,8 +148,8 @@ function Index() {
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Tv className="h-5 w-5 text-primary" />
-            <h1 className="text-lg font-semibold">Mis Series</h1>
+            <Clapperboard className="h-5 w-5 text-primary" />
+            <h1 className="text-lg font-semibold">My Series</h1>
           </div>
           <div className="flex items-center gap-3">
             <NotificationsButton permission={notifPermission} />
@@ -216,7 +216,7 @@ function Index() {
             {(["watching", "pending", "finished"] as ShowStatus[]).map((s) => (
               <TabsTrigger key={s} value={s} className="text-xs sm:text-sm">
                 {STATUS_LABEL[s]}
-                <span className="ml-1 text-muted-foreground">{groups[s].length}</span>
+                <span className="ml-1 opacity-70">{groups[s].length}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -224,9 +224,10 @@ function Index() {
           {(["watching", "pending", "finished"] as ShowStatus[]).map((s) => (
             <TabsContent key={s} value={s} className="mt-4">
               {groups[s].length === 0 ? (
-                <p className="py-16 text-center text-sm text-muted-foreground">
-                  Todavía no tienes series aquí. Pulsa “Añadir” para buscarlas.
-                </p>
+                <div className="rounded-2xl border border-dashed border-border bg-card/60 px-4 py-12 text-center">
+                  <p className="mb-4 text-sm text-muted-foreground">Todavía no tienes series aquí.</p>
+                  <AddShowDialog />
+                </div>
               ) : (
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                   {groups[s].map((show) => (

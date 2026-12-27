@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Loader2, Tv } from "lucide-react";
+import { Clapperboard, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,8 +84,8 @@ function LoginForm({ me, onDone }: { me: Me; onDone: () => Promise<void> }) {
     <main className="app-glow flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <Tv className="h-9 w-9 text-primary" />
-          <h1 className="text-2xl font-semibold">Mis Series</h1>
+          <Clapperboard className="h-9 w-9 text-primary" />
+          <h1 className="text-2xl font-semibold">My Series</h1>
           <p className="text-sm text-muted-foreground">
             {blocked
               ? "Falta crear la cuenta. Por seguridad, solo se puede hacer desde la red de casa, con la dirección local de la app."
@@ -95,7 +95,7 @@ function LoginForm({ me, onDone }: { me: Me; onDone: () => Promise<void> }) {
           </p>
         </div>
         {!blocked && (
-          <form onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-6">
+          <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-6">
             <div className="space-y-1.5">
               <Label htmlFor="username">Usuario</Label>
               <Input
@@ -124,7 +124,7 @@ function LoginForm({ me, onDone }: { me: Me; onDone: () => Promise<void> }) {
                 {error}
               </p>
             )}
-            <Button type="submit" className="w-full" disabled={busy}>
+            <Button type="submit" className="w-full rounded-full" disabled={busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {setup ? "Crear cuenta" : "Entrar"}
             </Button>

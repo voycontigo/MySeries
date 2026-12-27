@@ -40,12 +40,12 @@ import {
 export const Route = createFileRoute("/serie/$id")({
   head: () => ({
     meta: [
-      { title: "Detalle de serie — Mis Series" },
+      { title: "Detalle de serie — My Series" },
       {
         name: "description",
         content: "Marca los capítulos vistos temporada a temporada y retoma la serie donde la dejaste.",
       },
-      { property: "og:title", content: "Detalle de serie — Mis Series" },
+      { property: "og:title", content: "Detalle de serie — My Series" },
       {
         property: "og:description",
         content: "Progreso por temporadas y capítulos de tus series.",
