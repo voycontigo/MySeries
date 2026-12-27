@@ -1,10 +1,8 @@
 import express from "express";
-import cors from "cors";
 import path from "path";
 import fs from "fs";
 import {
   initDb,
-  getDbStatus,
   getAllShows,
   upsertShow,
   deleteShow,
@@ -22,40 +20,48 @@ import {
   searchSeries,
   getSeriesDetail,
   getEpisodeCount,
-  getTmdbApiKey,
 } from "./tmdb";
 
+import { authRouter, requireAuth } from "./auth";
+
+// Únicos ajustes que el cliente puede leer o cambiar. La clave de TMDB nunca sale.
+const CLIENT_SETTINGS = new Set(["autoStatusOnNew", "lastDailyCheck"]);
+
 const app = express();
+app.disable("x-powered-by");
 const PORT = Number(process.env.PORT || 3000);
 
-app.use(cors());
-app.use(express.json({ limit: "10mb" }));
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "same-origin");
+  next();
+});
+// Las respuestas de la API son privadas: ni el navegador ni un proxy deben guardarlas.
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 
 // Servir archivos estáticos generados por Vite (dist)
 const DIST_PATH = path.resolve(process.cwd(), "dist");
 
 // --- API Endpoints ---
 
-// Health check
+// Público: sin detalles internos
 app.get("/api/health", async (_req, res) => {
   try {
     await initDb();
-    const hasKey = Boolean(await getTmdbApiKey());
-    const dbStatus = getDbStatus();
-    res.json({
-      status: "ok",
-      database: dbStatus,
-      tmdbConfigured: hasKey,
-    });
-  } catch (err: any) {
-    const dbStatus = getDbStatus();
-    res.status(200).json({
-      status: "degraded",
-      database: { ...dbStatus, connected: false, error: err.message },
-      tmdbConfigured: false,
-    });
+    res.json({ status: "ok" });
+  } catch {
+    res.json({ status: "degraded" });
   }
 });
+
+app.use("/api/auth", express.json({ limit: "10kb" }), authRouter());
+
+// Todo lo que se declare a partir de aquí bajo /api exige sesión
+app.use("/api", requireAuth);
+app.use(express.json({ limit: "10mb" }));
 
 // Shows CRUD
 app.get("/api/shows", async (_req, res) => {
@@ -163,7 +169,7 @@ app.post("/api/shows/acknowledge", async (req, res) => {
 app.get("/api/settings", async (_req, res) => {
   try {
     const settings = await getAllSettings();
-    res.json(settings);
+    res.json(Object.fromEntries(Object.entries(settings).filter(([k]) => CLIENT_SETTINGS.has(k))));
   } catch (err: any) {
     console.error("GET /api/settings error:", err);
     res.status(500).json({ error: err.message });
@@ -171,6 +177,7 @@ app.get("/api/settings", async (_req, res) => {
 });
 
 app.get("/api/settings/:key", async (req, res) => {
+  if (!CLIENT_SETTINGS.has(req.params.key)) return res.status(404).json({ error: "Ajuste desconocido" });
   try {
     const value = await getSetting(req.params.key);
     res.json({ key: req.params.key, value });
@@ -181,6 +188,7 @@ app.get("/api/settings/:key", async (req, res) => {
 });
 
 app.post("/api/settings/:key", async (req, res) => {
+  if (!CLIENT_SETTINGS.has(req.params.key)) return res.status(404).json({ error: "Ajuste desconocido" });
   try {
     const value = String(req.body.value ?? "");
     await setSetting(req.params.key, value);
@@ -224,6 +232,11 @@ app.get("/api/tmdb/series/:id/count", async (req, res) => {
     console.error("TMDB series count error:", err);
     res.status(500).json({ error: err.message });
   }
+});
+
+// Una ruta de API inexistente no debe devolver la página
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "No encontrado" });
 });
 
 // Static files and Home Assistant Ingress handler

@@ -16,6 +16,9 @@ export type TrackedShow = {
   addedAt: string;
 };
 
+/** Se emite cuando el servidor pide iniciar sesión. */
+export const AUTH_REQUIRED_EVENT = "myseries:auth-required";
+
 const KEY = "seriestracker.library.v1";
 const CHECK_KEY = "seriestracker.lastDailyCheck";
 const AUTO_KEY = "seriestracker.autoStatusOnNew";
@@ -81,6 +84,10 @@ export async function syncWithPostgres(force = false) {
   isSyncing = true;
   try {
     const res = await fetch("./api/shows");
+    if (res.status === 401) {
+      window.dispatchEvent(new Event(AUTH_REQUIRED_EVENT));
+      return;
+    }
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       notifyDbChange(false, `Error del servidor (${res.status}): ${errText || res.statusText}`);
@@ -158,6 +165,15 @@ if (typeof window !== "undefined") {
   setInterval(() => {
     if (!document.hidden) void syncWithPostgres(true);
   }, 10000);
+}
+
+/** Cierra la sesión y borra la copia local de este dispositivo. */
+export async function logout() {
+  const res = await fetch("./api/auth/logout", { method: "POST" });
+  if (!res.ok) throw new Error("No se pudo cerrar la sesión.");
+  write([]);
+  window.localStorage.removeItem(KEY);
+  window.dispatchEvent(new Event(AUTH_REQUIRED_EVENT));
 }
 
 function getSnapshot(): TrackedShow[] {

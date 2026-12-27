@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@/lib/tmdb.functions";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, BellOff, Loader2, Plus, RefreshCw, Search, Tv, X } from "lucide-react";
+import { Bell, BellOff, Loader2, LogOut, Plus, RefreshCw, Search, Tv, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ import {
   acknowledgeNewEpisodes,
   applyEpisodeCount,
   getLibrary,
+  logout,
   markDailyCheckDone,
   shouldRunDailyCheck,
   upsertShow,
@@ -172,6 +173,16 @@ function Index() {
               <span className="hidden sm:inline">Auto-clasificar</span>
             </label>
             <AddShowDialog />
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 rounded-full"
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              onClick={() => logout().catch((e: Error) => toast.error(e.message))}
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </header>

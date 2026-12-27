@@ -1,43 +1,25 @@
-# My Series — Home Assistant Add-on
-
-Seguimiento de series de televisión integrado directamente en Home Assistant, con almacenamiento en **PostgreSQL** y sincronización de metadatos mediante la API de **The Movie Database (TMDB)**.
-
-## Características
-
-- **Sin dependencias externas ni servidores de terceros**: todo se ejecuta localmente en tu Home Assistant.
-- **Base de datos PostgreSQL**:
-  - **Modo interno automático**: si no tienes un servidor PostgreSQL, el add-on inicia y mantiene su propio cluster de PostgreSQL dentro de `/data/postgres` de forma completamente transparente y persistente.
-  - **Modo externo**: si ya dispones de un servidor PostgreSQL (o del add-on oficial de PostgreSQL de Home Assistant), puedes configurarlo con host, puerto, usuario y contraseña.
-- **Soporte Home Assistant Ingress**: acceso integrado directamente desde la barra lateral de Home Assistant sin necesidad de abrir puertos adicionales.
-- **Sincronización con TMDB**: búsqueda en español, pósters, sinopsis, temporadas y detección automática de nuevos episodios estrenados.
-- **Migración automática**: si tenías datos previos guardados en el navegador, se migran automáticamente a PostgreSQL al abrir la aplicación por primera vez.
+# My Series
 
 ## Configuración
 
-En la pestaña **Configuración** del add-on en Home Assistant:
+| Opción | Descripción |
+|---|---|
+| `postgres_host` | Nombre o IP del servidor PostgreSQL |
+| `postgres_port` | Puerto, normalmente `5432` |
+| `postgres_user` | Usuario de PostgreSQL |
+| `postgres_password` | Contraseña de PostgreSQL |
+| `postgres_database` | Base de datos. Se crea sola si no existe |
+| `tmdb_api_key` | Clave de API gratuita de [TMDB](https://www.themoviedb.org/settings/api) |
 
-```yaml
-postgres_host: localhost
-postgres_port: 5432
-postgres_user: postgres
-postgres_password: seriespassword
-postgres_database: series_tracker
-tmdb_api_key: "TU_API_KEY_DE_TMDB"
-```
+## Cuenta y acceso
 
-### Opciones
+- La app admite **una sola cuenta**, que se crea la primera vez que se abre.
+- La cuenta solo se puede crear desde la red local (`http://IP:3001`) o desde la barra lateral de Home Assistant, nunca a través del proxy público.
+- Desde la barra lateral no se pide contraseña, porque Home Assistant ya ha identificado al usuario.
+- Tras 10 intentos fallidos hay que esperar 15 minutos. La sesión dura 30 días.
 
-- `postgres_host`: deja `localhost` para usar la base de datos interna automática o introduce la IP/nombre de host (por ejemplo `core-postgres`) de tu servidor PostgreSQL.
-- `postgres_port`: puerto de PostgreSQL (por defecto `5432`).
-- `postgres_user`: usuario de la base de datos (por defecto `postgres`).
-- `postgres_password`: contraseña de la base de datos.
-- `postgres_database`: nombre de la base de datos (por defecto `series_tracker`).
-- `tmdb_api_key`: tu clave API gratuita de [The Movie Database](https://www.themoviedb.org/settings/api).
+Para olvidar la cuenta y crearla de nuevo, ejecuta en la base de datos `DELETE FROM app_users; DELETE FROM app_sessions;`. Las series no se borran.
 
-## Cómo obtener una API Key de TMDB
+## Acceso desde fuera de casa
 
-1. Crea una cuenta gratuita en [themoviedb.org](https://www.themoviedb.org/).
-2. Ve a Configuración > API.
-3. Solicita una clave de API (para desarrollador / uso personal).
-4. Pega la clave API (o el Token de lectura v4) en el campo `tmdb_api_key` de la configuración del add-on.
-
+Publica la app con un proxy inverso con HTTPS, como Nginx Proxy Manager. El proxy debe enviar las cabeceras `X-Forwarded-For` y `X-Forwarded-Proto`. **No abras el puerto 3001 en el router**: sin el proxy, la app no distingue internet de tu red local.

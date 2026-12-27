@@ -36,17 +36,9 @@ export default defineConfig({
       workbox: {
         // Cachea todos los assets del build
         globPatterns: ["**/*.{js,css,html,png,svg,ico,webmanifest}"],
-        // Para rutas de la API, usa NetworkFirst (no cachea, siempre busca datos frescos)
+        // Las rutas de la API no pasan por la caché: son datos privados
+        navigateFallbackDenylist: [/\/api\//],
         runtimeCaching: [
-          {
-            urlPattern: /^.*\/api\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "api-cache",
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 5 },
-              networkTimeoutSeconds: 10,
-            },
-          },
           // Imágenes de TMDB (pósters de series) — CacheFirst
           {
             urlPattern: /^https:\/\/image\.tmdb\.org\/.*/i,

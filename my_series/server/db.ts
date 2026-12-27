@@ -139,9 +139,20 @@ export function getDbConfig(): { poolConfig: PoolConfig; tmdbApiKey: string } {
   };
 }
 
+let initializing: Promise<Pool> | null = null;
+
+/** Conecta una sola vez aunque lleguen varias peticiones durante el arranque. */
 export async function initDb(): Promise<Pool> {
   if (pool) return pool;
+  if (!initializing) {
+    initializing = connectDb().finally(() => {
+      initializing = null;
+    });
+  }
+  return initializing;
+}
 
+async function connectDb(): Promise<Pool> {
   const { poolConfig } = getDbConfig();
   const targetDb = (poolConfig as any).database as string | undefined;
   const configuredHost = (poolConfig as any).host as string;
@@ -210,7 +221,9 @@ export async function initDb(): Promise<Pool> {
     const client = await appPool.connect();
     console.log("[DB] Conexión principal con PostgreSQL establecida con éxito.");
 
-    await client.query(`
+    // Se libera siempre: si no, appPool.end() esperaría para siempre tras un error.
+    try {
+      await client.query(`
       CREATE TABLE IF NOT EXISTS shows (
         id INTEGER PRIMARY KEY,
         name TEXT NOT NULL,
@@ -230,8 +243,9 @@ export async function initDb(): Promise<Pool> {
         value TEXT NOT NULL
       );
     `);
-
-    client.release();
+    } finally {
+      client.release();
+    }
     pool = appPool;
     lastDbError = null;
     return pool;

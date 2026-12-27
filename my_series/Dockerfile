@@ -3,8 +3,8 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 COPY . .
 RUN npm run build
@@ -17,8 +17,8 @@ WORKDIR /app
 # Instalar bash y jq (para leer options.json de Home Assistant)
 RUN apk add --no-cache bash jq
 
-COPY package.json ./
-RUN npm install --omit=dev
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
